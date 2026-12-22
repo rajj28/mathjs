@@ -635,7 +635,7 @@ export function digits (value) {
   return value
     .toExponential()
     .replace(/e.*$/, '') // remove exponential notation
-    .replace(/^0\.?0*|\./, '') // remove decimal point and leading zeros
+    .replace(/(?:^0\.?0*|\.)/, '') // remove decimal point and leading zeros
     .length
 }
 
