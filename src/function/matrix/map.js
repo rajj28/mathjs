@@ -220,7 +220,21 @@ export const createMap = /* #__PURE__ */ factory(name, dependencies, ({ typed })
     if (/arguments/.test(callbackStr)) return 2
 
     // Extract the parameters of the callback function
-    const paramsStr = callbackStr.match(/\(.*?\)/)
+    let paramsStr = null
+    let openParen = -1
+    for (let i = 0; i < callbackStr.length; i++) {
+      const ch = callbackStr[i]
+      if (ch === '(') {
+        if (openParen === -1) openParen = i
+      } else if (ch === ')') {
+        if (openParen !== -1) {
+          paramsStr = callbackStr.slice(openParen, i + 1)
+          break
+        }
+      } else if (ch === '\n' || ch === '\r' || ch === '\u2028' || ch === '\u2029') {
+        openParen = -1
+      }
+    }
     // Check if the callback function uses rest parameters
     if (/\.\.\./.test(paramsStr)) return 2
     if (callback.length > numberOfArrays + 1) { return 2 }
