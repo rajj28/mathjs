@@ -3,7 +3,7 @@ import { factory } from '../../utils/factory.js'
 const name = 'corr'
 const dependencies = ['typed', 'matrix', 'mean', 'sqrt', 'sum', 'add', 'subtract', 'multiply', 'pow', 'divide']
 
-export const createCorr = /* #__PURE__ */ factory(name, dependencies, ({ typed, matrix, sqrt, sum, add, subtract, multiply, pow, divide }) => {
+export const createCorr = /* #__PURE__ */ factory(name, dependencies, ({ typed, matrix, mean, sqrt, sum, add, subtract, multiply, pow, divide }) => {
   /**
    * Compute the correlation coefficient of a two list with values, For matrices, the matrix correlation coefficient is calculated.
    *
@@ -63,13 +63,33 @@ export const createCorr = /* #__PURE__ */ factory(name, dependencies, ({ typed, 
   }
   function correlation (A, B) {
     const n = A.length
+    if (n === 0) {
+      return NaN
+    }
+    const meanX = mean(A)
+    const meanY = mean(B)
+    const deviationsX = A.map(x => subtract(x, meanX))
+    const deviationsY = B.map(y => subtract(y, meanY))
+    const numerator = sum(deviationsX.map((x, index) => multiply(x, deviationsY[index])))
+    const sumXSquare = sum(deviationsX.map(x => pow(x, 2)))
+    const sumYSquare = sum(deviationsY.map(y => pow(y, 2)))
+    const centered = divide(numerator, sqrt(multiply(sumXSquare, sumYSquare)))
+
+    // Keep the legacy raw-moment result when it agrees with the centered
+    // result, so existing exact floating-point results stay unchanged.
     const sumX = sum(A)
     const sumY = sum(B)
     const sumXY = A.reduce((acc, x, index) => add(acc, multiply(x, B[index])), 0)
-    const sumXSquare = sum(A.map(x => pow(x, 2)))
-    const sumYSquare = sum(B.map(y => pow(y, 2)))
-    const numerator = subtract(multiply(n, sumXY), multiply(sumX, sumY))
-    const denominator = sqrt(multiply(subtract(multiply(n, sumXSquare), pow(sumX, 2)), subtract(multiply(n, sumYSquare), pow(sumY, 2))))
-    return divide(numerator, denominator)
+    const rawSumXSquare = sum(A.map(x => pow(x, 2)))
+    const rawSumYSquare = sum(B.map(y => pow(y, 2)))
+    const rawNumerator = subtract(multiply(n, sumXY), multiply(sumX, sumY))
+    const rawDenominator = sqrt(multiply(subtract(multiply(n, rawSumXSquare), pow(sumX, 2)), subtract(multiply(n, rawSumYSquare), pow(sumY, 2))))
+    const raw = divide(rawNumerator, rawDenominator)
+    const rawNumber = Number(raw)
+    const centeredNumber = Number(centered)
+    if (Number.isFinite(rawNumber) && Math.abs(rawNumber - centeredNumber) <= 1e-12) {
+      return raw
+    }
+    return centered
   }
 })
