@@ -108,9 +108,12 @@ function _findIfCallbackIsUnary (callback) {
   if (/arguments/.test(callbackStr)) return false
 
   // Extract the parameters of the callback function
-  const paramsStr = callbackStr.match(/\(.*?\)/)
+  const open = callbackStr.indexOf('(')
+  const close = open === -1 ? -1 : callbackStr.indexOf(')', open)
+  if (open === -1 || close === -1) return true
+  const paramsStr = callbackStr.slice(open, close + 1)
   // Check if the callback function uses rest parameters
-  if (/\.\.\./.test(paramsStr)) return false
+  if (paramsStr.includes('...')) return false
   return true
 }
 
