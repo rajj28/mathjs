@@ -1,6 +1,7 @@
 import { factory } from '../utils/factory.js'
 import { isFunction } from '../utils/is.js'
 import { createEmptyMap, toObject } from '../utils/map.js'
+import { keywords } from './keywords.js'
 
 const name = 'Parser'
 const dependencies = ['evaluate', 'parse']
@@ -138,6 +139,9 @@ export const createParserClass = /* #__PURE__ */ factory(name, dependencies, ({ 
   Parser.prototype.set = function (name, value) {
     if (!isValidVariableName(name)) {
       throw new Error(`Invalid variable name: '${name}'. Variable names must follow the specified rules.`)
+    }
+    if (keywords.has(name)) {
+      throw new Error(`Invalid variable name: '${name}'. Variable names cannot be a reserved keyword.`)
     }
     this.scope.set(name, value)
     return value
