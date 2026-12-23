@@ -3,6 +3,7 @@ import { factory } from '../../utils/factory.js'
 import { memoize } from '../../utils/function.js'
 import { endsWith } from '../../utils/string.js'
 import { clone, hasOwnProperty } from '../../utils/object.js'
+import { toFixed } from '../../utils/number.js'
 import { createBigNumberPi as createPi } from '../../utils/bignumber/constants.js'
 
 const name = 'Unit'
@@ -3056,6 +3057,16 @@ export const createUnitClass = /* #__PURE__ */ factory(name, dependencies, ({
     },
 
     Fraction: function (x) {
+      if (typeof x === 'number' && Number.isFinite(x)) {
+        const fraction = new Fraction(x)
+        if (fraction.valueOf() === x) {
+          return fraction
+        }
+        // fraction.js approximates numbers with a limited denominator, which
+        // turns very small numbers like 1e-9 into 0. Parse the exact decimal
+        // representation instead.
+        return new Fraction(toFixed(x))
+      }
       return new Fraction(x)
     },
 
