@@ -94,7 +94,7 @@ export const createZeta = /* #__PURE__ */ factory(name, dependencies, ({ typed, 
    */
   function zeta (s, createValue, determineDigits, getRe) {
     const n = determineDigits(s)
-    if (getRe(s) > -(n - 1) / 2) {
+    if (getRe(s) >= 0.5) {
       return f(s, createValue(n), createValue)
     } else {
       // Function Equation for reflection to x < 1
