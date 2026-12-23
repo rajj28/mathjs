@@ -6,7 +6,11 @@ export const createCompareUnits = /* #__PURE__ */ factory(
       if (!x.equalBase(y)) {
         throw new Error('Cannot compare units with different base')
       }
-      return typed.find(self, [x.valueType(), y.valueType()])(x.value, y.value)
+      const yUnit = y.clone()
+      yUnit.value = null
+      const xValue = x.toNumeric(yUnit)
+      const yValue = y.toNumeric(yUnit)
+      return typed.find(self, [x.valueType(), y.valueType()])(xValue, yValue)
     })
   })
 )
