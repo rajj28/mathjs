@@ -1191,7 +1191,16 @@ export const createParse = /* #__PURE__ */ factory(name, dependencies, ({
 
     if (state.token === '%') {
       const previousState = Object.assign({}, state)
+      // A space after % but none before it, followed by + or -, as in '10% + 20%',
+      // is a unary percentage followed by binary addition or subtraction.
+      // '3%+100' (no spaces) keeps its binary modulo reading.
+      const spaceAfter = /\s/.test(state.expression.charAt(state.index))
+      const spaceBefore = /\s/.test(state.expression.charAt(state.index - 2))
       getTokenSkipNewline(state)
+      if (spaceAfter && !spaceBefore && (state.token === '+' || state.token === '-')) {
+        node = new OperatorNode('/', 'divide', [node, new ConstantNode(100)], false, true)
+        return node
+      }
       // We need to decide if this is a unary percentage % or binary modulo %
       // So we attempt to parse a unary expression at this point.
       // If it fails, then the only possibility is that this is a unary percentage.
