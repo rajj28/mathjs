@@ -9,6 +9,10 @@ export const createBitOrTransform = /* #__PURE__ */ factory(name, dependencies, 
   const bitOr = createBitOr({ typed, matrix, equalScalar, DenseMatrix, concat })
 
   function bitOrTransform (args, math, scope) {
+    if (args.length < 2) {
+      const values = args.map(arg => arg.compile().evaluate(scope))
+      return bitOr(...values)
+    }
     const condition1 = args[0].compile().evaluate(scope)
     if (!isCollection(condition1)) {
       if (isNaN(condition1)) {
