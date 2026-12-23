@@ -11,6 +11,10 @@ export const createAndTransform = /* #__PURE__ */ factory(name, dependencies, ({
   })
 
   function andTransform (args, math, scope) {
+    if (args.length < 2) {
+      const values = args.map(arg => arg.compile().evaluate(scope))
+      return and(...values)
+    }
     const condition1 = args[0].compile().evaluate(scope)
     if (!isCollection(condition1) && !and(condition1, true)) {
       return false
