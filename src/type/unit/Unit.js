@@ -2560,7 +2560,7 @@ export const createUnitClass = /* #__PURE__ */ factory(name, dependencies, ({
       name: 'hp',
       base: BASE_UNITS.POWER,
       prefixes: PREFIXES.NONE,
-      value: 745.6998715386,
+      value: 745.6998715822702,
       offset: 0
     },
 
@@ -2593,7 +2593,7 @@ export const createUnitClass = /* #__PURE__ */ factory(name, dependencies, ({
       name: 'psi',
       base: BASE_UNITS.PRESSURE,
       prefixes: PREFIXES.NONE,
-      value: 6894.75729276459,
+      value: 6894.757293168361,
       offset: 0
     },
     atm: {
