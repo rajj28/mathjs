@@ -31,6 +31,20 @@ export function combinationsNumber (n, k) {
   if (nextdivisor <= lastdivisor) {
     answer /= product(nextdivisor, lastdivisor)
   }
+  if (!isFinite(answer) || answer === 0) {
+    // The balanced loop above can overflow intermediate values for large n and k.
+    // Recompute with a recurrence that keeps intermediate values bounded by the result.
+    const kk = Math.min(k, n - k)
+    answer = 1
+    for (let i = 1; i <= kk; ++i) {
+      const numerator = n - kk + i
+      if (answer > Number.MAX_VALUE / numerator) {
+        answer = (answer / i) * numerator
+      } else {
+        answer = (answer * numerator) / i
+      }
+    }
+  }
   return answer
 }
 combinationsNumber.signature = 'number, number'
