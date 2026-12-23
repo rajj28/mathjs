@@ -1,6 +1,5 @@
 import { factory } from '../../utils/factory.js'
 import { isInteger } from '../../utils/number.js'
-import { product } from '../../utils/product.js'
 
 const name = 'combinationsWithRep'
 const dependencies = ['typed']
@@ -41,12 +40,15 @@ export const createCombinationsWithRep = /* #__PURE__ */ factory(name, dependenc
         throw new TypeError('k must be less than or equal to n + k - 1')
       }
 
-      if (k < n - 1) {
-        const prodrange = product(n, n + k - 1)
-        return prodrange / product(1, k)
+      // C(n + k - 1, m) with m = min(k, n - 1). Multiply and divide in turn so
+      // every intermediate is an exact integer and stays small.
+      const m = k < n - 1 ? k : n - 1
+      const top = n + k - 1
+      let result = 1
+      for (let i = 1; i <= m; i++) {
+        result = result * (top - m + i) / i
       }
-      const prodrange = product(k + 1, n + k - 1)
-      return prodrange / product(1, n - 1)
+      return result
     },
 
     'BigNumber, BigNumber': function (n, k) {
