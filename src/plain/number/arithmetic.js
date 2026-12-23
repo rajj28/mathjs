@@ -157,10 +157,25 @@ log1pNumber.signature = n1
  * @private
  */
 export function modNumber (x, y) {
+  if (y === 0) {
+    return x
+  }
+
+  // For exact integers, use the exact remainder from % and adjust the sign
+  // to follow the divisor. This avoids precision loss in x / y for large
+  // operands.
+  if (isInteger(x) && isInteger(y)) {
+    const r = x % y
+    if (r === 0) {
+      return 0
+    }
+    return (r < 0) !== (y < 0) ? r + y : r
+  }
+
   // We don't use JavaScript's % operator here as this doesn't work
   // correctly for x < 0 and x === 0
   // see https://en.wikipedia.org/wiki/Modulo_operation
-  return (y === 0) ? x : x - y * Math.floor(x / y)
+  return x - y * Math.floor(x / y)
 }
 modNumber.signature = n2
 
