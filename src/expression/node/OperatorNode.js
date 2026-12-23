@@ -32,6 +32,20 @@ export const createOperatorNode = /* #__PURE__ */ factory(name, dependencies, ({
     return false
   }
 
+  const relationalIdentifiers = [
+    'OperatorNode:equal',
+    'OperatorNode:unequal',
+    'OperatorNode:smaller',
+    'OperatorNode:larger',
+    'OperatorNode:smallerEq',
+    'OperatorNode:largerEq',
+    'RelationalNode'
+  ]
+
+  function isRelationalIdentifier (identifier) {
+    return relationalIdentifiers.indexOf(identifier) !== -1
+  }
+
   /**
    * Calculate which parentheses are necessary. Gets an OperatorNode
    * (which is the root of the tree) and an Array of Nodes
@@ -158,6 +172,20 @@ export const createOperatorNode = /* #__PURE__ */ factory(name, dependencies, ({
             rhsParens = true
           } else {
             rhsParens = false
+          }
+
+          // Relational operators are not left-associative in the language:
+          // chained comparisons parse into a RelationalNode, so a relational
+          // argument of a relational operator must keep its parentheses.
+          if (isRelationalIdentifier(root.getIdentifier())) {
+            const lhsNode = (parenthesis === 'keep') ? args[0] : args[0].getContent()
+            const rhsNode = (parenthesis === 'keep') ? args[1] : args[1].getContent()
+            if (isRelationalIdentifier(lhsNode.getIdentifier())) {
+              lhsParens = true
+            }
+            if (isRelationalIdentifier(rhsNode.getIdentifier())) {
+              rhsParens = true
+            }
           }
 
           // handle special cases for LaTeX, where some of the parentheses aren't needed
