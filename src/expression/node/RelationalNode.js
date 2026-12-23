@@ -5,6 +5,19 @@ import { latexOperators } from '../../utils/latex.js'
 import { factory } from '../../utils/factory.js'
 
 const name = 'RelationalNode'
+
+function needsSpaceBetween (left, right) {
+  return /[a-zA-Z]$/.test(left) && /^[a-zA-Z]/.test(right)
+}
+
+function joinTex (left, op, right) {
+  return left +
+    (needsSpaceBetween(left, op) ? ' ' : '') +
+    op +
+    (needsSpaceBetween(op, right) ? ' ' : '') +
+    right
+}
+
 const dependencies = [
   'Node'
 ]
@@ -220,7 +233,7 @@ export const createRelationalNode = /* #__PURE__ */ factory(name, dependencies, 
 
       let ret = paramStrings[0]
       for (let i = 0; i < this.conditionals.length; i++) {
-        ret += latexOperators[this.conditionals[i]] + paramStrings[i + 1]
+        ret = joinTex(ret, latexOperators[this.conditionals[i]], paramStrings[i + 1])
       }
 
       return ret

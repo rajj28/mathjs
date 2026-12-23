@@ -46,6 +46,18 @@ export const createOperatorNode = /* #__PURE__ */ factory(name, dependencies, ({
     return relationalIdentifiers.indexOf(identifier) !== -1
   }
 
+  function needsSpaceBetween (left, right) {
+    return /[a-zA-Z]$/.test(left) && /^[a-zA-Z]/.test(right)
+  }
+
+  function joinTex (left, op, right) {
+    return left +
+      (needsSpaceBetween(left, op) ? ' ' : '') +
+      op +
+      (needsSpaceBetween(op, right) ? ' ' : '') +
+      right
+  }
+
   /**
    * Calculate which parentheses are necessary. Gets an OperatorNode
    * (which is the root of the tree) and an Array of Nodes
@@ -645,13 +657,13 @@ export const createOperatorNode = /* #__PURE__ */ factory(name, dependencies, ({
         }
 
         if (assoc === 'right') { // prefix operator
-          return op + operand
+          return joinTex('', op, operand)
         } else if (assoc === 'left') { // postfix operator
-          return operand + op
+          return joinTex(operand, op, '')
         }
 
         // fall back to postfix
-        return operand + op
+        return joinTex(operand, op, '')
       } else if (args.length === 2) { // binary operators
         const lhs = args[0] // left hand side
         let lhsTex = lhs.toTex(options)
@@ -691,7 +703,7 @@ export const createOperatorNode = /* #__PURE__ */ factory(name, dependencies, ({
               return lhsTex + '~' + rhsTex
             }
         }
-        return lhsTex + op + rhsTex
+        return joinTex(lhsTex, op, rhsTex)
       } else if ((args.length > 2) &&
                  ((this.getIdentifier() === 'OperatorNode:add') ||
                      (this.getIdentifier() === 'OperatorNode:multiply'))) {
@@ -708,7 +720,11 @@ export const createOperatorNode = /* #__PURE__ */ factory(name, dependencies, ({
           return texifiedArgs.join('~')
         }
 
-        return texifiedArgs.join(op)
+        let result = texifiedArgs[0]
+        for (let i = 1; i < texifiedArgs.length; i++) {
+          result = joinTex(result, op, texifiedArgs[i])
+        }
+        return result
       } else {
         // fall back to formatting as a function call
         // as this is a fallback, it doesn't use
