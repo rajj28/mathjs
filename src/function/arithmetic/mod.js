@@ -77,7 +77,17 @@ export const createMod = /* #__PURE__ */ factory(name, dependencies, ({ typed, c
       'number, number': _modNumber,
 
       'BigNumber, BigNumber': function (x, y) {
-        return y.isZero() ? x : x.sub(y.mul(floor(x.div(y))))
+        if (y.isZero()) {
+          return x
+        }
+        if (x.isInteger() && y.isInteger()) {
+          const r = x.mod(y)
+          if (r.isZero()) {
+            return r.abs()
+          }
+          return r.isNeg() !== y.isNeg() ? r.plus(y) : r
+        }
+        return x.sub(y.mul(floor(x.div(y))))
       },
 
       'bigint, bigint': _modBigint,
@@ -112,13 +122,28 @@ export const createMod = /* #__PURE__ */ factory(name, dependencies, ({ typed, c
  * @private
  */
   function _modNumber (x, y) {
+    if (y === 0) {
+      return x
+    }
+
+    // For exact integers, use the exact remainder from % and adjust the sign
+    // to follow the divisor. This avoids precision loss in x / y for large
+    // operands and tolerance snapping in floor.
+    if (isInteger(x) && isInteger(y)) {
+      const r = x % y
+      if (r === 0) {
+        return 0
+      }
+      return (r < 0) !== (y < 0) ? r + y : r
+    }
+
     // We don't use JavaScript's % operator here as this doesn't work
     // correctly for x < 0 and x === 0
     // see https://en.wikipedia.org/wiki/Modulo_operation
 
     // We use mathjs floor to handle errors associated with
     // precision float approximation
-    return (y === 0) ? x : x - y * floor(x / y)
+    return x - y * floor(x / y)
   }
 
   function _modBigint (x, y) {
