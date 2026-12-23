@@ -175,11 +175,7 @@ export function format (value, options) {
       }
 
       // remove trailing zeros after the decimal point
-      return str.replace(/((\.\d*?)(0+))($|e)/, function () {
-        const digits = arguments[2]
-        const e = arguments[4]
-        return (digits !== '.') ? digits + e : e
-      })
+      return removeTrailingZeros(str)
     }
     default:
       throw new Error('Unknown notation "' + notation + '". ' +
@@ -233,6 +229,27 @@ export function toExponential (value, precision) {
  */
 export function toFixed (value, precision) {
   return value.toFixed(precision)
+}
+
+function removeTrailingZeros (str) {
+  let dotIndex = str.indexOf('.')
+  while (dotIndex !== -1) {
+    let end = dotIndex + 1
+    while (end < str.length && str.charCodeAt(end) >= 48 && str.charCodeAt(end) <= 57) {
+      end++
+    }
+    if ((end === str.length || str[end] === 'e') && end > dotIndex + 1 && str[end - 1] === '0') {
+      let zeroStart = end
+      while (zeroStart > dotIndex + 1 && str[zeroStart - 1] === '0') {
+        zeroStart--
+      }
+      const digits = str.slice(dotIndex, zeroStart)
+      const e = str.slice(end)
+      return str.slice(0, dotIndex) + (digits !== '.' ? digits : '') + e
+    }
+    dotIndex = str.indexOf('.', dotIndex + 1)
+  }
+  return str
 }
 
 function _toNumberOrDefault (value, defaultValue) {
