@@ -294,10 +294,9 @@ export function format (value, options) {
     case 'auto':
       // remove trailing zeros after the decimal point
       return toPrecision(value, precision, options)
-        .replace(/((\.\d*?)(0+))($|e)/, function () {
-          const digits = arguments[2]
-          const e = arguments[4]
-          return (digits !== '.') ? digits + e : e
+        .replace(/(\.\d*[1-9]|\.)0+(?=$|e)/, function (match, digits) {
+          // keep the digits up to the last non-zero digit; drop a bare dot
+          return (digits !== '.') ? digits : ''
         })
 
     default:
@@ -357,7 +356,7 @@ export function normalizeFormatOptions (options) {
  */
 export function splitNumber (value) {
   // parse the input value
-  const match = String(value).toLowerCase().match(/^(-?)(\d+\.?\d*)(e([+-]?\d+))?$/)
+  const match = String(value).toLowerCase().match(/^(-?)(\d+(?:\.\d*)?)(e([+-]?\d+))?$/)
   if (!match) {
     throw new SyntaxError('Invalid number ' + value)
   }
@@ -376,11 +375,15 @@ export function splitNumber (value) {
       exponent -= zeros.length
       return ''
     })
-    .replace(/0*$/, '') // remove trailing zeros
     .split('')
     .map(function (d) {
       return parseInt(d)
     })
+
+  // remove trailing zeros
+  while (coefficients.length > 0 && coefficients[coefficients.length - 1] === 0) {
+    coefficients.pop()
+  }
 
   if (coefficients.length === 0) {
     coefficients.push(0)
